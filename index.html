@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FINDORA — Lost &amp; Found</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+:root{--bg:#090B10;--sidebar:#0D1018;--card:#151A24;--text:#F4F6FA;--text2:#A0AABC;--border:#293244;--accent:#4B83FF;--accent2:#3a6fd4}
+*{transition:background-color .25s,border-color .25s,color .25s}
+button,input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--sidebar)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* Layout */
+#sidebar{position:fixed;left:0;top:0;width:252px;height:100vh;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100}
+#main{margin-left:252px;min-height:100vh;display:flex;flex-direction:column}
+#topbar{position:sticky;top:0;z-index:50;background:var(--sidebar);border-bottom:1px solid var(--border);height:62px;display:flex;align-items:center;padding:0 28px;gap:14px}
+#content{padding:28px 32px;flex:1}
+
+/* Sidebar */
+.logo-wrap{padding:22px 20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px}
+.logo-icon{width:38px;height:38px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#fff;flex-shrink:0}
+.logo-title{font-size:18px;font-weight:900;color:var(--text);letter-spacing:-.5px}
+.logo-sub{font-size:10px;color:var(--text2)}
+nav{flex:1;padding:10px 10px;overflow-y:auto}
+.nav-btn{width:100%;padding:10px 13px;border-radius:9px;border:none;cursor:pointer;display:flex;align-items:center;gap:11px;margin-bottom:2px;text-align:left;background:transparent;color:var(--text2);font-size:13px;font-weight:600}
+.nav-btn:hover{background:rgba(75,131,255,.1);color:var(--text)}
+.nav-btn.active{background:rgba(75,131,255,.14);color:var(--accent)}
+.nav-badge{margin-left:auto;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.profile-wrap{padding:14px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px}
+.card-hover{cursor:pointer}
+.card-hover:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.card-hover{transition:transform .2s,box-shadow .2s,background-color .25s,border-color .25s}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid}
+.badge-lost{background:rgba(239,68,68,.14);color:#f87171;border-color:rgba(239,68,68,.25)}
+.badge-found{background:rgba(34,197,94,.14);color:#4ade80;border-color:rgba(34,197,94,.25)}
+.badge-returned{background:rgba(168,85,247,.14);color:#c084fc;border-color:rgba(168,85,247,.25)}
+.badge-pending{background:rgba(75,131,255,.14);color:var(--accent);border-color:rgba(75,131,255,.25)}
+
+/* Buttons */
+.btn{padding:9px 18px;border-radius:9px;font-weight:600;font-size:13px;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-secondary{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-secondary:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.btn-danger{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.25)}
+.btn-danger:hover{background:rgba(239,68,68,.2)}
+.btn-success{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.25)}
+.btn-purple{background:rgba(168,85,247,.12);color:#c084fc;border:1px solid rgba(168,85,247,.25)}
+.btn-sm{padding:6px 13px;font-size:12px;border-radius:7px}
+
+/* Inputs */
+.inp{width:100%;padding:10px 14px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit;outline:none}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(75,131,255,.14)}
+.inp::placeholder{color:var(--text2)}
+select.inp{cursor:pointer}
+textarea.inp{resize:vertical;line-height:1.6}
+
+/* Grid helpers */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.grid-auto-sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}.gap-5{gap:20px}
+.mt-1{margin-top:4px}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mt-4{margin-top:16px}
+.mb-2{margin-bottom:8px}.mb-3{margin-bottom:12px}.mb-4{margin-bottom:16px}.mb-5{margin-bottom:20px}
+.w100{width:100%}.text-center{text-align:center}.ml-auto{margin-left:auto}
+.truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Toast */
+#toast-wrap{position:fixed;top:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 16px;min-width:290px;max-width:370px;display:flex;align-items:center;gap:11px;box-shadow:0 8px 32px rgba(0,0,0,.45);pointer-events:all;animation:slideIn .3s ease}
+.toast.hide{animation:slideOut .3s ease forwards}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(110%);opacity:0}}
+.toast-icon{font-size:18px;flex-shrink:0}
+.toast-body{flex:1}
+.toast-title{font-weight:700;font-size:13px;color:var(--text)}
+.toast-msg{font-size:12px;color:var(--text2);margin-top:2px}
+.toast-close{background:none;border:none;color:var(--text2);cursor:pointer;font-size:16px;padding:2px 4px;border-radius:4px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.55);max-height:92vh;overflow-y:auto;animation:scaleIn .2s ease}
+@keyframes scaleIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-head{padding:22px 24px 0;display:flex;align-items:center;justify-content:space-between}
+.modal-body{padding:20px 24px}
+.modal-foot{padding:0 24px 22px;display:flex;gap:10px;justify-content:flex-end}
+
+/* Stat card */
+.stat-card{padding:20px 22px;display:flex;align-items:center;gap:16px}
+.stat-icon{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.stat-num{font-size:28px;font-weight:900;line-height:1}
+.stat-label{font-size:13px;font-weight:600;color:var(--text);margin-top:3px}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:1px}
+
+/* Item card */
+.item-card{border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.item-img{height:148px;display:flex;align-items:center;justify-content:center;position:relative;font-size:56px}
+.item-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.item-body{padding:15px;flex:1;display:flex;flex-direction:column;gap:6px}
+.item-name{font-size:14px;font-weight:700;color:var(--text);line-height:1.3}
+.item-meta{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px}
+.item-desc{font-size:12px;color:var(--text2);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* Topbar */
+.breadcrumb{font-size:12px;color:var(--text2)}
+.page-title{font-size:17px;font-weight:800;color:var(--text);line-height:1}
+.search-btn{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text2);cursor:pointer;font-size:13px;font-family:inherit}
+.search-btn:hover{border-color:var(--accent);color:var(--text)}
+.icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.icon-btn:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#ef4444}
+
+/* Score bar */
+.score-wrap{margin-bottom:12px}
+.score-label{display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px}
+.score-track{height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+.score-fill{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* Match label */
+.match-strong{color:#4ade80;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block}
+.match-potential{color:#fbbf24;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block}
+.match-low{color:var(--text2);background:rgba(107,114,128,.1);border:1px solid rgba(107,114,128,.25);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block}
+
+/* Timeline */
+.tl-item{display:flex;gap:13px;padding-bottom:14px}
+.tl-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--bg);font-size:12px}
+.tl-dot.done{border-color:var(--accent);background:rgba(75,131,255,.14)}
+.tl-line{width:2px;background:var(--border);flex:1;margin-top:4px;margin-left:-1px;min-height:12px}
+.tl-line.done{background:var(--accent);opacity:.4}
+
+/* Upload */
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:30px;text-align:center;cursor:pointer}
+.upload-zone:hover{border-color:var(--accent)}
+
+/* Map */
+.map-loc{cursor:pointer}
+.map-loc:hover ellipse,.map-loc:focus ellipse{stroke:var(--accent);fill:rgba(75,131,255,.15)}
+
+/* Activity */
+.act-item{padding:13px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.act-item:last-child{border-bottom:none}
+.act-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+
+/* Chat */
+.msg-bubble{max-width:72%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.msg-mine{background:var(--accent);color:#fff;margin-left:auto}
+.msg-other{background:var(--card);color:var(--text);border:1px solid var(--border)}
+
+/* Error */
+.err{font-size:12px;color:#f87171;margin-top:4px}
+
+/* Section header */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-title{font-size:18px;font-weight:800;color:var(--text)}
+.sec-link{background:none;border:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px}
+
+/* Divider */
+hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+
+/* Info box */
+.info-box{background:rgba(75,131,255,.07);border:1px solid rgba(75,131,255,.2);border-radius:10px;padding:11px 15px;font-size:12px;color:var(--text2);line-height:1.6}
+
+/* Hero */
+.hero{border-radius:18px;padding:36px 40px;position:relative;overflow:hidden}
+
+/* Reward badge */
+.rbadge{border-radius:12px;padding:18px;text-align:center;border:1px solid var(--border)}
+.rbadge.earned{border-color:rgba(75,131,255,.3);background:rgba(75,131,255,.06)}
+
+/* Mobile */
+@media(max-width:767px){
+  #sidebar{display:none}
+  #main{margin-left:0}
+  #topbar{padding:0 16px}
+  #content{padding:16px}
+  #bottom-nav{display:flex!important}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .grid-auto{grid-template-columns:1fr}
+  .hero{padding:22px 20px}
+  #claims-layout{grid-template-columns:1fr!important}
+}
+#bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--sidebar);border-top:1px solid var(--border);padding:8px 4px}
+.bnav-btn{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;color:var(--text2);font-size:10px;font-weight:600;font-family:inherit}
+.bnav-btn.active{color:var(--accent)}
+.bnav-center{width:46px;height:46px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;margin-top:-18px;box-shadow:0 4px 16px rgba(75,131,255,.5)}
+
+/* Page fade */
+.page{animation:pgIn .22s ease}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Form label */
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+.req{color:#f87171;margin-left:3px}
+
+/* Tag pill */
+.tag{background:rgba(75,131,255,.1);color:var(--accent);border:1px solid rgba(75,131,255,.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-wrap"></div>
+
+<!-- CONFIRM DIALOG -->
+<div id="confirm-overlay" class="overlay" style="display:none">
+  <div class="modal" style="width:420px;max-width:95%">
+    <div class="modal-head"><h3 id="confirm-title" style="font-size:17px;font-weight:800;color:var(--text)"></h3><button onclick="closeConfirm()" class="btn btn-secondary btn-sm" style="border:none;background:none;font-size:20px;color:var(--text2)">&times;</button></div>
+    <div class="modal-body"><p id="confirm-msg" style="font-size:14px;color:var(--text2);line-height:1.6"></p></div>
+    <div class="modal-foot">
+      <button onclick="closeConfirm()" class="btn btn-secondary">Cancel</button>
+      <button id="confirm-ok" class="btn btn-primary">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- GLOBAL SEARCH MODAL -->
+<div id="search-overlay" class="overlay" style="display:none" onclick="if(event.target===this)closeSearch()">
+  <div class="modal" style="width:580px;max-width:95%;padding:0">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search-inp" placeholder="Search items, locations, categories…" oninput="renderSearch()" style="flex:1;background:none;border:none;outline:none;font-size:15px;color:var(--text);font-family:inherit"/>
+      <button onclick="closeSearch()" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:20px">&times;</button>
+    </div>
+    <div id="search-results" style="max-height:60vh;overflow-y:auto;padding:8px 0"></div>
+  </div>
+</div>
+
+<!-- CLAIM MODAL -->
+<div id="claim-overlay" class="overlay" style="display:none" onclick="if(event.target===this)closeClaimModal()">
+  <div class="modal" style="width:500px;max-width:95%">
+    <div class="modal-head">
+      <div><h3 style="font-size:17px;font-weight:800;color:var(--text)">Submit a Claim</h3><p id="claim-item-name" style="font-size:12px;color:var(--text2);margin-top:3px"></p></div>
+      <button onclick="closeClaimModal()" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:20px">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-box mb-3">📋 <strong style="color:var(--accent)">Demo mode:</strong> This is a single-browser demonstration. In production, claims would be reviewed privately by the item reporter.</div>
+      <div class="mb-3"><label class="lbl">Your Display Name<span class="req">*</span></label><input id="cl-name" class="inp" placeholder="e.g. John Smith"/><div id="cl-name-err" class="err"></div></div>
+      <div class="mb-3"><label class="lbl">Why do you believe this is yours?<span class="req">*</span></label><textarea id="cl-reason" class="inp" rows="3" placeholder="Describe what makes it yours…"></textarea><div id="cl-reason-err" class="err"></div></div>
+      <div class="mb-3"><label class="lbl">Private Identifying Detail<span class="req">*</span></label><input id="cl-detail" class="inp" placeholder="Something only the owner would know…"/><div id="cl-detail-err" class="err"></div></div>
+      <div><label class="lbl">Optional Message</label><textarea id="cl-msg" class="inp" rows="2" placeholder="Any additional message…"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeClaimModal()" class="btn btn-secondary">Cancel</button>
+      <button onclick="submitClaim()" class="btn btn-primary">Submit Claim</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ITEM MODAL -->
+<div id="edit-overlay" class="overlay" style="display:none" onclick="if(event.target===this)closeEdit()">
+  <div class="modal" style="width:540px;max-width:95%">
+    <div class="modal-head"><h3 style="font-size:17px;font-weight:800;color:var(--text)">Edit Item</h3><button onclick="closeEdit()" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:20px">&times;</button></div>
+    <div class="modal-body" id="edit-body"></div>
+    <div class="modal-foot">
+      <button onclick="closeEdit()" class="btn btn-secondary">Cancel</button>
+      <button onclick="saveEdit()" class="btn btn-primary">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div id="notif-panel" style="display:none;position:fixed;top:66px;right:18px;z-index:500;width:320px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden">
+  <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <span style="font-weight:700;font-size:14px;color:var(--text)">Notifications</span>
+    <button onclick="markAllRead()" style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer">Mark all read</button>
+  </div>
+  <div id="notif-list" style="max-height:340px;overflow-y:auto"></div>
+</div>
+
+<!-- THEME PANEL -->
+<div id="theme-panel" style="display:none;position:fixed;top:66px;right:62px;z-index:500;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);padding:8px;min-width:200px">
+  <button onclick="setTheme('obsidian')" id="t-obsidian" class="btn btn-secondary w100 mb-1" style="justify-content:flex-start;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#4B83FF;flex-shrink:0"></span>Obsidian Black</button>
+  <button onclick="setTheme('white')" id="t-white" class="btn btn-secondary w100 mb-1" style="justify-content:flex-start;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#356AE6;flex-shrink:0"></span>Pure White</button>
+  <button onclick="setTheme('graphite')" id="t-graphite" class="btn btn-secondary w100 mb-1" style="justify-content:flex-start;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#69A4FF;flex-shrink:0"></span>Graphite Grey</button>
+  <button onclick="setTheme('midnight')" id="t-midnight" class="btn btn-secondary w100" style="justify-content:flex-start;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#5D9BFF;flex-shrink:0"></span>Midnight Blue</button>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-icon">F</div>
+    <div><div class="logo-title">FINDORA</div><div class="logo-sub">Lost &amp; Found</div></div>
+  </div>
+  <nav id="sidenav"></nav>
+  <div class="profile-wrap">
+    <div class="avatar" id="side-avatar">AJ</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13px;font-weight:700;color:var(--text)" id="side-name">Alex Johnson</div>
+      <div style="font-size:11px;color:var(--text2)">Demo Account</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <div style="flex:1;min-width:0">
+      <div class="breadcrumb" id="breadcrumb">FINDORA › Overview</div>
+      <div class="page-title" id="page-title">Overview</div>
+    </div>
+    <button class="search-btn" onclick="openSearch()" title="Search (Ctrl+K)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span id="search-label">Search…</span>
+      <kbd style="font-size:10px;padding:1px 5px;border-radius:4px;border:1px solid var(--border);background:var(--bg)">⌘K</kbd>
+    </button>
+    <button class="icon-btn" id="notif-btn" onclick="toggleNotif()" title="Notifications"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="notif-dot" id="notif-dot" style="display:none"></div></button>
+    <button class="icon-btn" onclick="toggleTheme()" title="Change theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
+    <div class="avatar" style="font-size:13px" id="top-avatar">AJ</div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div id="bottom-nav">
+  <button class="bnav-btn" onclick="goPage('overview')" id="bn-overview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></button>
+  <button class="bnav-btn" onclick="goPage('explore')" id="bn-explore"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Explore</span></button>
+  <button class="bnav-btn" onclick="goPage('report')" id="bn-report"><div class="bnav-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></button>
+  <button class="bnav-btn" onclick="goPage('claims')" id="bn-claims"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Inbox</span></button>
+  <button class="bnav-btn" onclick="goPage('activity')" id="bn-activity"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Activity</span></button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// THEMES
+// ═══════════════════════════════════════════════════════════
+const THEMES = {
+  obsidian:{name:'Obsidian Black',vars:{'--bg':'#090B10','--sidebar':'#0D1018','--card':'#151A24','--text':'#F4F6FA','--text2':'#A0AABC','--border':'#293244','--accent':'#4B83FF','--accent2':'#3a6fd4'}},
+  white:{name:'Pure White',vars:{'--bg':'#FFFFFF','--sidebar':'#F8FAFC','--card':'#FFFFFF','--text':'#182338','--text2':'#718096','--border':'#E5EAF1','--accent':'#356AE6','--accent2':'#2755c0'}},
+  graphite:{name:'Graphite Grey',vars:{'--bg':'#252A33','--sidebar':'#20252D','--card':'#303743','--text':'#F0F2F5','--text2':'#B0BAC8','--border':'#485362','--accent':'#69A4FF','--accent2':'#4d87e0'}},
+  midnight:{name:'Midnight Blue',vars:{'--bg':'#091426','--sidebar':'#0C1B31','--card':'#12243D','--text':'#F1F6FF','--text2':'#A5B7CF','--border':'#29415F','--accent':'#5D9BFF','--accent2':'#4278d4'}}
+};
+let currentTheme = localStorage.getItem('findora_theme')||'obsidian';
+function setTheme(key){
+  currentTheme=key;
+  const t=THEMES[key]; if(!t) return;
+  const r=document.documentElement;
+  Object.entries(t.vars).forEach(([k,v])=>r.style.setProperty(k,v));
+  localStorage.setItem('findora_theme',key);
+  document.querySelectorAll('[id^="t-"]').forEach(b=>b.style.fontWeight='');
+  const el=document.getElementById('t-'+key);
+  if(el) el.style.fontWeight='800';
+  closeThemePanel();
+}
+function toggleTheme(){const p=document.getElementById('theme-panel');p.style.display=p.style.display==='none'?'block':'none';}
+function closeThemePanel(){document.getElementById('theme-panel').style.display='none';}
+setTheme(currentTheme);
+
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const CATS=['Electronics','Stationery','Water Bottles','Bags','ID Cards','Keys','Clothing','Accessories','Books','Other'];
+const LOCS=['Main Gate','Library','Science Laboratory','Computer Laboratory','Basketball Court','Cafeteria','Auditorium','Classrooms','Playground','Other'];
+const CAT_ICONS={Electronics:'💻',Stationery:'✏️','Water Bottles':'💧',Bags:'🎒','ID Cards':'🪪',Keys:'🔑',Clothing:'👕',Accessories:'⌚',Books:'📚',Other:'📦'};
+const CAT_COLORS={Electronics:'#4B83FF',Stationery:'#F59E0B','Water Bottles':'#06B6D4',Bags:'#8B5CF6','ID Cards':'#EC4899',Keys:'#F97316',Clothing:'#10B981',Accessories:'#6366F1',Books:'#EF4444',Other:'#6B7280'};
+
+const DEFAULT_ITEMS=[
+  {id:'d1',type:'lost',name:'Blue Milton Water Bottle',category:'Water Bottles',location:'Basketball Court',date:'2024-11-18',postedAt:'2024-11-18T09:30:00Z',description:'Blue Milton steel water bottle, 1 litre, with a black flip cap and a small dent near the base. Has a yellow sticker with initials "R.K." on the side.',color:'blue',reporterId:'user1',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-18T09:30:00Z'}]},
+  {id:'d2',type:'found',name:'Blue Steel Water Bottle',category:'Water Bottles',location:'Cafeteria',date:'2024-11-19',postedAt:'2024-11-19T11:15:00Z',description:'Found a blue steel water bottle near the cafeteria tables. Has a flip cap and appears to have a sticker on one side. Turned in to the lost-and-found desk.',color:'blue',reporterId:'user2',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-19T11:15:00Z'}]},
+  {id:'d3',type:'found',name:'Black Scientific Calculator',category:'Electronics',location:'Library',date:'2024-11-17',postedAt:'2024-11-17T14:00:00Z',description:'Found a black Casio FX-991ES Plus scientific calculator on table 7 in the library. Screen is intact and working.',color:'black',reporterId:'user2',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-17T14:00:00Z'}]},
+  {id:'d4',type:'lost',name:'Red School Backpack',category:'Bags',location:'Auditorium',date:'2024-11-16',postedAt:'2024-11-16T16:45:00Z',description:'Red Wildcraft backpack, medium size, with a broken left strap buckle. Contains notebooks and a pencil case inside.',color:'red',reporterId:'user1',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-16T16:45:00Z'}]},
+  {id:'d5',type:'found',name:'Student ID Card',category:'ID Cards',location:'Main Gate',date:'2024-11-20',postedAt:'2024-11-20T08:00:00Z',description:'Found a student ID card near the main gate entrance. Card belongs to a student from Grade 10. Handed to the security guard on duty.',color:'white',reporterId:'user2',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-20T08:00:00Z'}]},
+  {id:'d6',type:'lost',name:'Silver House Keys',category:'Keys',location:'Playground',date:'2024-11-19',postedAt:'2024-11-19T15:30:00Z',description:'Set of 3 silver keys on a blue keychain with a small car logo charm. Very important — please contact if found.',color:'silver',reporterId:'user1',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-19T15:30:00Z'}]},
+  {id:'d7',type:'found',name:'Mathematics Textbook',category:'Books',location:'Classrooms',date:'2024-11-15',postedAt:'2024-11-15T12:00:00Z',description:'Class 10 NCERT Mathematics textbook found in Room 12B. Has some handwritten notes inside. Owner name partially visible on the first page.',color:'blue',reporterId:'user2',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-15T12:00:00Z'}]},
+  {id:'d8',type:'lost',name:'White Wireless Earbuds Case',category:'Electronics',location:'Computer Laboratory',date:'2024-11-20',postedAt:'2024-11-20T13:00:00Z',description:'White TWS earbuds charging case, small oval shape. The lid has a small scratch. Earbuds were inside the case.',color:'white',reporterId:'user1',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-20T13:00:00Z'}]},
+  {id:'d9',type:'found',name:'Blue Geometry Box',category:'Stationery',location:'Classrooms',date:'2024-11-18',postedAt:'2024-11-18T10:30:00Z',description:'Blue Camlin geometry box found near the last row of Room 8A. Contains compass, divider, protractor and pencil.',color:'blue',reporterId:'user2',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-18T10:30:00Z'}]},
+  {id:'d10',type:'lost',name:'Black Wristwatch',category:'Accessories',location:'Science Laboratory',date:'2024-11-17',postedAt:'2024-11-17T09:00:00Z',description:'Black Casio digital wristwatch lost in the science lab during practical class. Has a rubber strap and a cracked screen protector.',color:'black',reporterId:'user1',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-17T09:00:00Z'}]},
+  {id:'d11',type:'found',name:'Green Hoodie',category:'Clothing',location:'Cafeteria',date:'2024-11-16',postedAt:'2024-11-16T13:30:00Z',description:'Dark green hoodie left on a cafeteria chair. Size M. Has a small logo on the chest. Currently with the cafeteria staff.',color:'green',reporterId:'user2',status:'active',image:null,timeline:[{stage:'reported',ts:'2024-11-16T13:30:00Z'}]}
+];
+const DEFAULT_ACTIVITY=[
+  {id:'a1',type:'report',text:'Alex reported a lost Blue Milton Water Bottle',ts:'2024-11-18T09:30:00Z'},
+  {id:'a2',type:'report',text:'Sam found and reported a Blue Steel Water Bottle',ts:'2024-11-19T11:15:00Z'},
+  {id:'a3',type:'match',text:'Smart Match found between two water bottles (82%)',ts:'2024-11-19T12:00:00Z'},
+  {id:'a4',type:'return',text:'Mathematics Textbook successfully returned to its owner',ts:'2024-11-15T18:00:00Z'}
+];
+const DEFAULT_REWARDS={user1:{points:10,badges:['First Reporter'],actions:[]},user2:{points:110,badges:['First Finder','Helpful Neighbour','Reunion Hero'],actions:[]}};
+const LEADERBOARD=[{name:'Sam Rivera',points:110,badges:3,avatar:'SR'},{name:'Alex Johnson',points:70,badges:2,avatar:'AJ'},{name:'Jordan Lee',points:60,badges:2,avatar:'JL'},{name:'Casey Park',points:40,badges:1,avatar:'CP'},{name:'Morgan Chen',points:25,badges:0,avatar:'MC'}];
+
+function ls(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch{return def;}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v));}
+
+let items=ls('fi_items',DEFAULT_ITEMS);
+let claims=ls('fi_claims',[]);
+let messages=ls('fi_msgs',[]);
+let rewards=ls('fi_rewards',DEFAULT_REWARDS);
+let activity=ls('fi_activity',DEFAULT_ACTIVITY);
+let notifications=[];
+
+const CURRENT_USER='user1';
+const USERS={user1:{id:'user1',name:'Alex Johnson',avatar:'AJ'},user2:{id:'user2',name:'Sam Rivera',avatar:'SR'}};
+
+function saveAll(){lsSet('fi_items',items);lsSet('fi_claims',claims);lsSet('fi_msgs',messages);lsSet('fi_rewards',rewards);lsSet('fi_activity',activity);}
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+function uid(){return 'x'+Date.now()+Math.random().toString(36).slice(2,6);}
+function fmtDate(d){if(!d)return'';try{return new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});}catch{return d;}}
+function timeAgo(ts){const diff=Date.now()-new Date(ts);const m=Math.floor(diff/60000);if(m<1)return'just now';if(m<60)return m+'m ago';const h=Math.floor(m/60);if(h<24)return h+'h ago';return Math.floor(h/24)+'d ago';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function tokenize(s){return(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);}
+function similarity(a,b){const ta=new Set(tokenize(a)),tb=new Set(tokenize(b));if(!ta.size||!tb.size)return 0;let c=0;ta.forEach(t=>{if(tb.has(t))c++;});return c/Math.max(ta.size,tb.size);}
+function dateProx(d1,d2){const diff=Math.abs(new Date(d1)-new Date(d2))/86400000;if(diff<=1)return 1;if(diff<=3)return .7;if(diff<=7)return .4;if(diff<=14)return .2;return 0;}
+function computeMatch(lost,found){
+  let score=0;
+  score+= lost.category===found.category?25:similarity(lost.category,found.category)*12;
+  score+= similarity(lost.name,found.name)*25;
+  score+= similarity(lost.description,found.description)*20;
+  const colA=(lost.color||'')+' '+(lost.description||''), colB=(found.color||'')+' '+(found.description||'');
+  score+= lost.color&&found.color&&lost.color===found.color?15:similarity(colA,colB)*8;
+  score+= lost.location===found.location?10:similarity(lost.location,found.location)*5;
+  score+= dateProx(lost.date,found.date)*5;
+  const total=Math.min(100,Math.round(score));
+  const attrs=[];
+  if(lost.category===found.category) attrs.push('Same category');
+  if(similarity(lost.name,found.name)>.4) attrs.push('Similar name');
+  if(similarity(lost.description,found.description)>.2) attrs.push('Description overlap');
+  if(lost.color&&found.color&&lost.color===found.color) attrs.push('Matching colour');
+  if(lost.location===found.location) attrs.push('Same location');
+  if(dateProx(lost.date,found.date)>=.7) attrs.push('Close dates');
+  return{score:total,attrs};
+}
+function getAllMatches(){
+  const lost=items.filter(i=>i.type==='lost'&&i.status==='active');
+  const found=items.filter(i=>i.type==='found'&&i.status==='active');
+  const res=[];
+  lost.forEach(l=>found.forEach(f=>{const m=computeMatch(l,f);if(m.score>=30)res.push({lost:l,found:f,...m});}));
+  return res.sort((a,b)=>b.score-a.score);
+}
+function matchLabel(score){
+  if(score>=85)return{label:'Strong Match',cls:'match-strong'};
+  if(score>=65)return{label:'Potential Match',cls:'match-potential'};
+  return{label:'Low Confidence',cls:'match-low'};
+}
+function addActivity(type,text){
+  activity.unshift({id:uid(),type,text,ts:new Date().toISOString()});
+  activity=activity.slice(0,50);
+}
+function addNotif(text){
+  notifications.unshift({id:uid(),text,ts:new Date().toISOString(),read:false});
+  document.getElementById('notif-dot').style.display='block';
+}
+function awardPoints(key,pts,badge){
+  const u=rewards[CURRENT_USER]||(rewards[CURRENT_USER]={points:0,badges:[],actions:[]});
+  if(u.actions.includes(key))return;
+  u.points+=pts;
+  u.actions.push(key);
+  if(badge&&!u.badges.includes(badge))u.badges.push(badge);
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════
+function toast(type,title,msg){
+  const id=uid();
+  const icons={success:'✓',error:'✕',info:'ℹ',warning:'⚠'};
+  const colors={success:'#166534',error:'#7f1d1d',info:'#1e3a5f',warning:'#78350f'};
+  const wrap=document.getElementById('toast-wrap');
+  const el=document.createElement('div');
+  el.className='toast';el.id='t'+id;
+  el.style.borderColor=colors[type]+'88';
+  el.innerHTML=`<span class="toast-icon">${icons[type]||'ℹ'}</span><div class="toast-body"><div class="toast-title">${esc(title)}</div><div class="toast-msg">${esc(msg)}</div></div><button class="toast-close" onclick="removeToast('${id}')">&times;</button>`;
+  wrap.appendChild(el);
+  setTimeout(()=>removeToast(id),4500);
+}
+function removeToast(id){const el=document.getElementById('t'+id);if(!el)return;el.classList.add('hide');setTimeout(()=>el.remove(),320);}
+
+// ═══════════════════════════════════════════════════════════
+// CONFIRM
+// ═══════════════════════════════════════════════════════════
+let confirmCb=null;
+function showConfirm(title,msg,cb,btnTxt='Confirm',btnColor='var(--accent)'){
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-msg').textContent=msg;
+  const ok=document.getElementById('confirm-ok');
+  ok.textContent=btnTxt;ok.style.background=btnColor;ok.style.color='#fff';ok.style.border='none';
+  confirmCb=cb;
+  document.getElementById('confirm-overlay').style.display='flex';
+}
+function closeConfirm(){document.getElementById('confirm-overlay').style.display='none';confirmCb=null;}
+document.getElementById('confirm-ok').onclick=()=>{if(confirmCb){confirmCb();closeConfirm();}};
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+const NAV=[
+  {key:'overview',label:'Overview',icon:'🏠'},
+  {key:'explore',label:'Explore Items',icon:'🔍'},
+  {key:'report',label:'Report an Item',icon:'➕'},
+  {key:'matches',label:'Smart Matches',icon:'⚡'},
+  {key:'location',label:'Location Explorer',icon:'🗺️'},
+  {key:'activity',label:'My Activity',icon:'📊'},
+  {key:'claims',label:'Claims & Messages',icon:'💬'},
+  {key:'returned',label:'Returned Items',icon:'✅'},
+  {key:'rewards',label:'Community Rewards',icon:'🏆'},
+];
+let currentPage='overview';
+let reportType='lost';
+let detailItemId=null;
+
+function buildNav(){
+  const nav=document.getElementById('sidenav');
+  const pendingClaims=claims.filter(c=>{const it=items.find(i=>i.id===c.itemId);return c.status==='pending'&&it&&it.reporterId===CURRENT_USER;}).length;
+  nav.innerHTML=NAV.map(n=>`<button class="nav-btn${currentPage===n.key?' active':''}" onclick="goPage('${n.key}')" id="nb-${n.key}"><span style="font-size:16px">${n.icon}</span><span>${n.label}</span>${n.key==='claims'&&pendingClaims>0?`<span class="nav-badge">${pendingClaims}</span>`:''}</button>`).join('');
+  ['overview','explore','report','claims','activity'].forEach(k=>{
+    const bn=document.getElementById('bn-'+k);
+    if(bn){bn.className='bnav-btn'+(currentPage===k?' active':'');}
+  });
+}
+function goPage(key,arg){
+  currentPage=key;
+  if(arg!==undefined){
+    if(key==='report')reportType=arg;
+    if(key==='detail')detailItemId=arg;
+  }
+  closeThemePanel();
+  document.getElementById('notif-panel').style.display='none';
+  buildNav();
+  const titles={overview:'Overview',explore:'Explore Items',report:'Report an Item',matches:'Smart Matches',location:'Location Explorer',activity:'My Activity',claims:'Claims & Messages',returned:'Returned Items',rewards:'Community Rewards',detail:'Item Details'};
+  const t=titles[key]||'';
+  document.getElementById('page-title').textContent=t;
+  document.getElementById('breadcrumb').textContent='FINDORA › '+t;
+  window.scrollTo(0,0);
+  renderPage();
+}
+function renderPage(){
+  const c=document.getElementById('content');
+  c.innerHTML='';
+  const p=document.createElement('div');p.className='page';
+  switch(currentPage){
+    case'overview':p.innerHTML=buildOverview();break;
+    case'explore':p.innerHTML=buildExplore();break;
+    case'report':p.innerHTML=buildReport();break;
+    case'matches':p.innerHTML=buildMatches();break;
+    case'location':p.innerHTML=buildLocation();break;
+    case'activity':p.innerHTML=buildActivity();break;
+    case'claims':p.innerHTML=buildClaims();break;
+    case'returned':p.innerHTML=buildReturned();break;
+    case'rewards':p.innerHTML=buildRewards();break;
+    case'detail':p.innerHTML=buildDetail(detailItemId);break;
+    default:p.innerHTML=buildOverview();
+  }
+  c.appendChild(p);
+  afterRender();
+}
+
+// ═══════════════════════════════════════════════════════════
+// ITEM CARD HTML
+// ═══════════════════════════════════════════════════════════
+function itemCardHTML(item,compact){
+  const icon=CAT_ICONS[item.category]||'📦';
+  const col=CAT_COLORS[item.category]||'#6B7280';
+  const badgeCls=item.status==='returned'?'badge-returned':item.type==='lost'?'badge-lost':'badge-found';
+  const badgeTxt=item.status==='returned'?'RETURNED':item.type==='lost'?'LOST':'FOUND';
+  const imgH=compact?120:148;
+  return`<div class="card card-hover item-card" onclick="goPage('detail','${item.id}')">
+    <div class="item-img" style="height:${imgH}px;background:linear-gradient(135deg,${col}22,${col}44)">
+      ${item.image?`<img src="${item.image}" alt="${esc(item.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<span style="position:relative;z-index:1">${icon}</span>`}
+      <div style="position:absolute;top:9px;left:9px;z-index:2"><span class="badge ${badgeCls}">${badgeTxt}</span></div>
+    </div>
+    <div class="item-body">
+      <div class="item-name">${esc(item.name)}</div>
+      <div class="item-meta">${icon} ${esc(item.category)}</div>
+      <div class="item-meta"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${esc(item.location)}</div>
+      <div class="item-meta"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${fmtDate(item.date)}</div>
+      ${!compact?`<div class="item-desc">${esc(item.description)}</div>`:''}
+      <button class="btn btn-primary btn-sm w100" style="margin-top:auto" onclick="event.stopPropagation();goPage('detail','${item.id}')">View Details</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// OVERVIEW
+// ═══════════════════════════════════════════════════════════
+function buildOverview(){
+  const active=items.filter(i=>i.status==='active');
+  const lostC=active.filter(i=>i.type==='lost').length;
+  const foundC=active.filter(i=>i.type==='found').length;
+  const retC=items.filter(i=>i.status==='returned').length;
+  const recent=[...items].sort((a,b)=>new Date(b.postedAt)-new Date(a.postedAt)).slice(0,6);
+  const matches=getAllMatches().slice(0,2);
+  return`
+  <!-- Hero -->
+  <div class="card hero mb-5" style="background:linear-gradient(135deg,var(--card) 0%,rgba(75,131,255,.08) 100%)">
+    <div style="position:absolute;right:0;top:0;bottom:0;width:38%;opacity:.06;display:flex;align-items:center;justify-content:center;pointer-events:none">
+      <svg viewBox="0 0 200 200" style="width:100%;height:100%"><circle cx="100" cy="100" r="80" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="100" cy="100" r="55" fill="none" stroke="var(--accent)" stroke-width="1.5"/><circle cx="100" cy="100" r="30" fill="none" stroke="var(--accent)" stroke-width="1"/><path d="M60 60L140 140M140 60L60 140" stroke="var(--accent)" stroke-width="1"/><circle cx="100" cy="100" r="10" fill="var(--accent)"/></svg>
+    </div>
+    <div style="max-width:580px;position:relative;z-index:1">
+      <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(75,131,255,.12);border:1px solid rgba(75,131,255,.25);border-radius:20px;padding:4px 14px;margin-bottom:16px"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block"></span><span style="font-size:12px;font-weight:600;color:var(--accent)">Community Lost &amp; Found Platform</span></div>
+      <h1 style="font-size:clamp(22px,4vw,34px);font-weight:900;color:var(--text);line-height:1.2;margin-bottom:12px">Lost something? <span style="color:var(--accent)">Let's find it.</span></h1>
+      <p style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:22px">Your community-powered space for finding lost belongings and returning what's found.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="goPage('report','lost')">🔍 Report Lost Item</button>
+        <button class="btn btn-success" onclick="goPage('report','found')">✅ Report Found Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid-4 mb-5">
+    ${statCardHTML('📋','Active Listings',active.length,'#4B83FF','Currently open')}
+    ${statCardHTML('🔍','Lost Items',lostC,'#f87171','Awaiting recovery')}
+    ${statCardHTML('✅','Found Items',foundC,'#4ade80','Waiting for owner')}
+    ${statCardHTML('🎉','Successfully Returned',retC,'#c084fc','Happy reunions')}
+  </div>
+
+  <!-- Recently Reported -->
+  <div class="mb-5">
+    <div class="sec-head"><h2 class="sec-title">Recently Reported</h2><button class="sec-link" onclick="goPage('explore')">View all →</button></div>
+    <div class="grid-auto">${recent.map(i=>itemCardHTML(i,true)).join('')}</div>
+  </div>
+
+  <!-- Smart Match Preview -->
+  ${matches.length>0?`
+  <div class="mb-5">
+    <div class="sec-head">
+      <div><h2 class="sec-title">Smart Match Preview</h2><p style="font-size:13px;color:var(--text2);margin-top:3px">Algorithm-based suggestions — not AI image recognition</p></div>
+      <button class="sec-link" onclick="goPage('matches')">All matches →</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">${matches.map(m=>matchPreviewHTML(m)).join('')}</div>
+  </div>`:''}
+
+  <!-- Activity -->
+  <div>
+    <h2 class="sec-title mb-4">Community Activity</h2>
+    <div class="card">${activity.slice(0,8).map((a,i,arr)=>`
+      <div class="act-item" style="${i===arr.length-1||i===7?'border-bottom:none':''}">
+        <div class="act-icon" style="background:${a.type==='report'?'rgba(75,131,255,.14)':a.type==='match'?'rgba(245,158,11,.14)':a.type==='claim'?'rgba(168,85,247,.14)':'rgba(34,197,94,.14)'}">${a.type==='report'?'📝':a.type==='match'?'🎯':a.type==='claim'?'✋':'🎉'}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text)">${esc(a.text)}</div><div style="font-size:11px;color:var(--text2);margin-top:2px">${timeAgo(a.ts)}</div></div>
+      </div>`).join('')}</div>
+  </div>`;
+}
+function statCardHTML(icon,label,val,color,sub){
+  return`<div class="card stat-card"><div class="stat-icon" style="background:${color}22">${icon}</div><div><div class="stat-num" style="color:${color}">${val}</div><div class="stat-label">${label}</div><div class="stat-sub">${sub}</div></div></div>`;
+}
+function matchPreviewHTML(m){
+  const ml=matchLabel(m.score);
+  return`<div class="card" style="padding:18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">⚡</span><div><div style="font-size:14px;font-weight:700;color:var(--text)">Potential Match Detected</div><div style="font-size:12px;color:var(--text2)">Algorithm suggestion only</div></div></div>
+      <div style="text-align:right"><div style="font-size:22px;font-weight:900;color:var(--accent)">${m.score}%</div><span class="${ml.cls}">${ml.label}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:14px">
+      <div style="padding:12px;border-radius:10px;border:1px solid rgba(239,68,68,.25);background:rgba(239,68,68,.05)">
+        <div style="font-size:10px;font-weight:700;color:#f87171;margin-bottom:4px">LOST</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text)">${esc(m.lost.name)}</div>
+        <div style="font-size:11px;color:var(--text2)">${esc(m.lost.location)}</div>
+      </div>
+      <div style="font-size:18px;text-align:center">⚡</div>
+      <div style="padding:12px;border-radius:10px;border:1px solid rgba(34,197,94,.25);background:rgba(34,197,94,.05)">
+        <div style="font-size:10px;font-weight:700;color:#4ade80;margin-bottom:4px">FOUND</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text)">${esc(m.found.name)}</div>
+        <div style="font-size:11px;color:var(--text2)">${esc(m.found.location)}</div>
+      </div>
+    </div>
+    ${m.attrs.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${m.attrs.map(a=>`<span class="tag">${esc(a)}</span>`).join('')}</div>`:''}
+    <button class="btn btn-primary btn-sm" onclick="goPage('matches')">👁 View Comparison</button>
+  </div>`;
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// EXPLORE
+// ═══════════════════════════════════════════════════════════
+let exploreQ='',exploreType='all',exploreCat='',exploreSort='newest';
+function buildExplore(){
+  const active=items.filter(i=>i.status!=='returned');
+  return`
+  <div class="card mb-4" style="padding:16px 18px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <div style="flex:1 1 220px;position:relative">
+        <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input id="eq" value="${esc(exploreQ)}" oninput="exploreQ=this.value;renderExploreGrid()" placeholder="Search items, locations…" class="inp" style="padding-left:36px"/>
+      </div>
+      <select id="et" class="inp" style="width:auto;padding:10px 12px" onchange="exploreType=this.value;renderExploreGrid()">
+        <option value="all"${exploreType==='all'?' selected':''}>All Types</option>
+        <option value="lost"${exploreType==='lost'?' selected':''}>Lost Only</option>
+        <option value="found"${exploreType==='found'?' selected':''}>Found Only</option>
+      </select>
+      <select id="ec" class="inp" style="width:auto;padding:10px 12px" onchange="exploreCat=this.value;renderExploreGrid()">
+        <option value="">All Categories</option>
+        ${CATS.map(c=>`<option value="${c}"${exploreCat===c?' selected':''}>${c}</option>`).join('')}
+      </select>
+      <select id="es" class="inp" style="width:auto;padding:10px 12px" onchange="exploreSort=this.value;renderExploreGrid()">
+        <option value="newest"${exploreSort==='newest'?' selected':''}>Newest First</option>
+        <option value="oldest"${exploreSort==='oldest'?' selected':''}>Oldest First</option>
+      </select>
+      <button class="btn btn-secondary btn-sm" onclick="exploreQ='';exploreType='all';exploreCat='';exploreSort='newest';buildNav();renderPage()">✕ Reset</button>
+    </div>
+    <div id="explore-count" style="margin-top:10px;font-size:13px;color:var(--text2)"></div>
+  </div>
+  <div id="explore-grid"></div>`;
+}
+function renderExploreGrid(){
+  let list=items.filter(i=>i.status!=='returned');
+  if(exploreType!=='all')list=list.filter(i=>i.type===exploreType);
+  if(exploreCat)list=list.filter(i=>i.category===exploreCat);
+  if(exploreQ.trim()){const q=exploreQ.toLowerCase();list=list.filter(i=>(i.name||'').toLowerCase().includes(q)||(i.description||'').toLowerCase().includes(q)||(i.location||'').toLowerCase().includes(q)||(i.category||'').toLowerCase().includes(q));}
+  list=[...list].sort((a,b)=>exploreSort==='newest'?new Date(b.postedAt)-new Date(a.postedAt):new Date(a.postedAt)-new Date(b.postedAt));
+  const cnt=document.getElementById('explore-count');
+  if(cnt)cnt.innerHTML=`Showing <strong style="color:var(--text)">${list.length}</strong> result${list.length!==1?'s':''}`;
+  const grid=document.getElementById('explore-grid');
+  if(!grid)return;
+  if(!list.length){grid.innerHTML=`<div style="text-align:center;padding:60px 20px"><div style="font-size:48px;margin-bottom:12px">🔍</div><h3 style="color:var(--text);font-weight:700;margin-bottom:8px">No results found</h3><p style="color:var(--text2);font-size:14px">Try adjusting your search or filters.</p></div>`;return;}
+  grid.innerHTML=`<div class="grid-auto">${list.map(i=>itemCardHTML(i,false)).join('')}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// REPORT
+// ═══════════════════════════════════════════════════════════
+let reportImageData=null;
+function buildReport(){
+  return`
+  <div style="max-width:680px;margin:0 auto">
+    <div class="mb-5">
+      <h2 style="font-size:22px;font-weight:900;color:var(--text);margin-bottom:6px">Report an Item</h2>
+      <p style="font-size:14px;color:var(--text2)">Help reunite lost items with their owners by filing a report below.</p>
+    </div>
+    <div class="grid-2 mb-5">
+      <button id="rbtn-lost" onclick="setReportType('lost')" class="btn" style="padding:18px;border-radius:12px;flex-direction:column;gap:6px;border:2px solid${reportType==='lost'?'rgba(239,68,68,.4)':'var(--border)'};background:${reportType==='lost'?'rgba(239,68,68,.1)':'transparent'};cursor:pointer">
+        <span style="font-size:28px">🔍</span><span style="font-weight:700;font-size:14px;color:${reportType==='lost'?'#f87171':'var(--text2)'}">I Lost Something</span>
+      </button>
+      <button id="rbtn-found" onclick="setReportType('found')" class="btn" style="padding:18px;border-radius:12px;flex-direction:column;gap:6px;border:2px solid${reportType==='found'?'rgba(34,197,94,.4)':'var(--border)'};background:${reportType==='found'?'rgba(34,197,94,.1)':'transparent'};cursor:pointer">
+        <span style="font-size:28px">✅</span><span style="font-weight:700;font-size:14px;color:${reportType==='found'?'#4ade80':'var(--text2)'}">I Found Something</span>
+      </button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="grid-2">
+        <div><label class="lbl">Item Name<span class="req">*</span></label><input id="r-name" class="inp" placeholder="e.g. Blue Water Bottle"/><div id="r-name-e" class="err"></div></div>
+        <div><label class="lbl">Category<span class="req">*</span></label><select id="r-cat" class="inp"><option value="">Select category…</option>${CATS.map(c=>`<option value="${c}">${CAT_ICONS[c]||''} ${c}</option>`).join('')}</select><div id="r-cat-e" class="err"></div></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="lbl">Location<span class="req">*</span></label><select id="r-loc" class="inp"><option value="">Select location…</option>${LOCS.map(l=>`<option value="${l}">${l}</option>`).join('')}</select><div id="r-loc-e" class="err"></div></div>
+        <div><label class="lbl">Date<span class="req">*</span></label><input id="r-date" type="date" class="inp" style="color-scheme:dark"/><div id="r-date-e" class="err"></div></div>
+      </div>
+      <div><label class="lbl">Colour / Key Attribute <span style="font-size:11px;color:var(--text2)">(optional)</span></label><input id="r-color" class="inp" placeholder="e.g. blue, black, red…"/></div>
+      <div><label class="lbl">Description<span class="req">*</span></label><textarea id="r-desc" class="inp" rows="4" placeholder="Describe the item in detail — colour, brand, distinguishing marks, what was inside, etc."></textarea><div id="r-desc-e" class="err"></div></div>
+      <div>
+        <label class="lbl">Photo <span style="font-size:11px;color:var(--text2)">(optional — JPG, PNG, WEBP, max 5MB)</span></label>
+        <div id="upload-wrap">
+          <div class="upload-zone" onclick="document.getElementById('r-file').click()">
+            <div style="font-size:28px;margin-bottom:8px">📸</div>
+            <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">Click to upload a photo</div>
+            <div style="font-size:12px;color:var(--text2)">JPG, PNG or WEBP · Max 5MB</div>
+          </div>
+          <input id="r-file" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="handleFileSelect(this)"/>
+        </div>
+      </div>
+      <button onclick="submitReport()" id="r-submit" class="btn btn-primary w100" style="padding:14px;font-size:15px;font-weight:700;border-radius:10px;justify-content:center">➕ Submit Report</button>
+    </div>
+  </div>`;
+}
+function setReportType(t){
+  reportType=t;
+  const bl=document.getElementById('rbtn-lost'),bf=document.getElementById('rbtn-found');
+  if(bl)bl.style.cssText=`padding:18px;border-radius:12px;flex-direction:column;gap:6px;border:2px solid${t==='lost'?'rgba(239,68,68,.4)':'var(--border)'};background:${t==='lost'?'rgba(239,68,68,.1)':'transparent'};cursor:pointer`;
+  if(bf)bf.style.cssText=`padding:18px;border-radius:12px;flex-direction:column;gap:6px;border:2px solid${t==='found'?'rgba(34,197,94,.4)':'var(--border)'};background:${t==='found'?'rgba(34,197,94,.1)':'transparent'};cursor:pointer`;
+  const lt=bl&&bl.querySelector('span:last-child'),ft=bf&&bf.querySelector('span:last-child');
+  if(lt)lt.style.color=t==='lost'?'#f87171':'var(--text2)';
+  if(ft)ft.style.color=t==='found'?'#4ade80':'var(--text2)';
+}
+function handleFileSelect(input){
+  const file=input.files[0];if(!file)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('error','Invalid File','Only JPG, PNG and WEBP allowed.');return;}
+  if(file.size>5*1024*1024){toast('error','File Too Large','Max 5MB.');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    reportImageData=e.target.result;
+    document.getElementById('upload-wrap').innerHTML=`
+      <div style="position:relative;display:inline-block;border-radius:12px;overflow:hidden;border:1px solid var(--border)">
+        <img src="${reportImageData}" style="max-width:320px;max-height:220px;display:block;object-fit:cover"/>
+        <div style="position:absolute;top:8px;right:8px;display:flex;gap:6px">
+          <button onclick="document.getElementById('r-file').click()" style="width:30px;height:30px;border-radius:6px;background:rgba(0,0,0,.6);border:none;color:#fff;cursor:pointer;font-size:14px" title="Replace">↺</button>
+          <button onclick="reportImageData=null;buildReport&&renderPage()" style="width:30px;height:30px;border-radius:6px;background:rgba(239,68,68,.7);border:none;color:#fff;cursor:pointer;font-size:14px" title="Remove">✕</button>
+        </div>
+      </div>
+      <input id="r-file" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="handleFileSelect(this)"/>`;
+  };
+  reader.readAsDataURL(file);
+}
+function submitReport(){
+  const name=document.getElementById('r-name')?.value?.trim();
+  const cat=document.getElementById('r-cat')?.value;
+  const loc=document.getElementById('r-loc')?.value;
+  const date=document.getElementById('r-date')?.value;
+  const desc=document.getElementById('r-desc')?.value?.trim();
+  const color=document.getElementById('r-color')?.value?.trim();
+  let valid=true;
+  [['r-name-e',name,'Item name is required'],['r-cat-e',cat,'Please select a category'],['r-loc-e',loc,'Please select a location'],['r-date-e',date,'Date is required'],['r-desc-e',desc,'Description is required']].forEach(([id,val,msg])=>{
+    const el=document.getElementById(id);if(!el)return;
+    if(!val){el.textContent=msg;valid=false;}else el.textContent='';
+  });
+  if(!valid)return;
+  const btn=document.getElementById('r-submit');if(btn){btn.disabled=true;btn.textContent='Submitting…';}
+  setTimeout(()=>{
+    const newItem={id:uid(),type:reportType,name,category:cat,location:loc,date,description:desc,color:color||'',image:reportImageData||null,reporterId:CURRENT_USER,status:'active',postedAt:new Date().toISOString(),timeline:[{stage:'reported',ts:new Date().toISOString()}]};
+    items.push(newItem);
+    addActivity('report',`${USERS[CURRENT_USER].name} reported a ${reportType} item: ${name}`);
+    addNotif(`Your report for "${name}" has been submitted.`);
+    if(reportType==='found'){awardPoints('found_'+newItem.id,10,'First Finder');}
+    awardPoints('first_report',0,'First Reporter');
+    saveAll();
+    // Check matches after small delay
+    setTimeout(()=>{
+      const all=getAllMatches();
+      const rel=all.find(m=>m.lost.id===newItem.id||m.found.id===newItem.id);
+      if(rel&&rel.score>=65){
+        const other=rel.lost.id===newItem.id?rel.found:rel.lost;
+        addNotif(`Smart Match: "${name}" may match "${other.name}" (${rel.score}%)`);
+        addActivity('match',`Smart Match: "${name}" ↔ "${other.name}" (${rel.score}%)`);
+        const idx=items.findIndex(i=>i.id===newItem.id);
+        if(idx>=0&&!items[idx].timeline.find(t=>t.stage==='match'))items[idx].timeline.push({stage:'match',ts:new Date().toISOString()});
+        saveAll();
+      }
+    },400);
+    reportImageData=null;
+    toast('success','Report Submitted!',`"${name}" posted as a ${reportType} item.`);
+    goPage('explore');
+  },500);
+}
+
+// ═══════════════════════════════════════════════════════════
+// DETAIL
+// ═══════════════════════════════════════════════════════════
+function buildDetail(id){
+  const item=items.find(i=>i.id===id);
+  if(!item)return`<div style="text-align:center;padding:60px"><div style="font-size:48px">😕</div><h3 style="color:var(--text);margin:12px 0 8px">Item not found</h3><button class="btn btn-secondary" onclick="goPage('explore')">← Back to Explore</button></div>`;
+  const icon=CAT_ICONS[item.category]||'📦';const col=CAT_COLORS[item.category]||'#6B7280';
+  const badgeCls=item.status==='returned'?'badge-returned':item.type==='lost'?'badge-lost':'badge-found';
+  const badgeTxt=item.status==='returned'?'✓ RETURNED':item.type==='lost'?'⚠ LOST':'✓ FOUND';
+  const isOwner=item.reporterId===CURRENT_USER;
+  const itemClaims=claims.filter(c=>c.itemId===id);
+  const accepted=itemClaims.find(c=>c.status==='accepted');
+  const TL_STAGES=[{key:'reported',label:'Item Reported',icon:'📝'},{key:'match',label:'Potential Match Identified',icon:'🎯'},{key:'claim',label:'Claim Submitted',icon:'✋'},{key:'reviewed',label:'Claim Reviewed',icon:'👁'},{key:'accepted',label:'Claim Accepted',icon:'✅'},{key:'returned',label:'Item Returned',icon:'🎉'}];
+  const doneSet=new Set((item.timeline||[]).map(t=>t.stage));
+  const matches=getAllMatches().filter(m=>m.lost.id===id||m.found.id===id).slice(0,3);
+  return`
+  <button onclick="goPage('explore')" class="btn btn-secondary btn-sm mb-4" style="gap:6px">← Back</button>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+    <!-- Left -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card" style="overflow:hidden">
+        <div style="height:280px;background:linear-gradient(135deg,${col}22,${col}44);display:flex;align-items:center;justify-content:center;position:relative;font-size:80px">
+          ${item.image?`<img src="${item.image}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:`<span>${icon}</span>`}
+          <div style="position:absolute;top:13px;left:13px"><span class="badge ${badgeCls}">${badgeTxt}</span></div>
+        </div>
+        <div style="padding:20px">
+          <h1 style="font-size:21px;font-weight:900;color:var(--text);margin-bottom:12px">${esc(item.name)}</h1>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="font-size:13px;color:var(--text2);display:flex;align-items:center;gap:7px"><span>🏷️</span>${esc(item.category)}</div>
+            <div style="font-size:13px;color:var(--text2);display:flex;align-items:center;gap:7px"><span>📍</span>${esc(item.location)}</div>
+            <div style="font-size:13px;color:var(--text2);display:flex;align-items:center;gap:7px"><span>📅</span>${fmtDate(item.date)}</div>
+            <div style="font-size:13px;color:var(--text2);display:flex;align-items:center;gap:7px"><span>📋</span>Posted ${fmtDate(item.postedAt)}</div>
+          </div>
+          <p style="margin:14px 0 0;font-size:14px;color:var(--text);line-height:1.7">${esc(item.description)}</p>
+        </div>
+      </div>
+      <!-- Timeline -->
+      <div class="card" style="padding:20px">
+        <h3 style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:18px">Reunion Timeline</h3>
+        ${TL_STAGES.map((s,i)=>{
+          const done=doneSet.has(s.key);
+          const ts=(item.timeline||[]).find(t=>t.stage===s.key)?.ts;
+          return`<div class="tl-item" style="${i===TL_STAGES.length-1?'padding-bottom:0':''}">
+            <div style="display:flex;flex-direction:column;align-items:center;width:30px;flex-shrink:0">
+              <div class="tl-dot${done?' done':''}">${done?'✓':s.icon}</div>
+              ${i<TL_STAGES.length-1?`<div class="tl-line${done?' done':''}" style="flex:1;margin-top:2px"></div>`:''}
+            </div>
+            <div style="padding-top:4px;min-width:0">
+              <div style="font-size:13px;font-weight:600;color:${done?'var(--text)':'var(--text2)'}">${s.label}</div>
+              ${ts?`<div style="font-size:11px;color:var(--text2);margin-top:1px">${fmtDate(ts)}</div>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <!-- Right -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+      ${item.status==='active'?`
+      <div class="card" style="padding:20px">
+        <h3 style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:14px">Actions</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${item.type==='found'&&!isOwner?`<button class="btn btn-primary w100" style="justify-content:center;padding:11px" onclick="openClaimModal('${item.id}')">❤️ This Is Mine</button>`:''}
+          ${item.type==='lost'&&!isOwner?`<button class="btn btn-success w100" style="justify-content:center;padding:11px" onclick="openClaimModal('${item.id}')">✅ I Found This Item</button>`:''}
+          ${accepted?`<button class="btn w100" style="justify-content:center;padding:11px;background:rgba(75,131,255,.1);color:var(--accent);border:1px solid rgba(75,131,255,.3)" onclick="goPage('claims')">💬 Open Coordination Chat</button>`:''}
+          ${isOwner?`<button class="btn btn-purple w100" style="justify-content:center;padding:11px" onclick="confirmReturn('${item.id}')">✓ Mark as Returned</button>`:''}
+          ${isOwner?`<button class="btn btn-danger w100" style="justify-content:center;padding:11px" onclick="confirmDelete('${item.id}')">🗑 Delete Listing</button>`:''}
+        </div>
+      </div>`:`
+      <div class="card" style="padding:20px;text-align:center;border:1px solid rgba(168,85,247,.2);background:rgba(168,85,247,.05)">
+        <div style="font-size:36px;margin-bottom:10px">🎉</div>
+        <h3 style="color:#c084fc;margin-bottom:6px;font-size:15px;font-weight:800">Wonderful!</h3>
+        <p style="color:var(--text2);font-size:13px;line-height:1.6;margin:0">This item has been reunited with its owner.</p>
+      </div>`}
+      ${matches.length?`
+      <div class="card" style="padding:20px">
+        <h3 style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:14px">Potential Matches</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${matches.map(m=>{
+            const other=m.lost.id===id?m.found:m.lost;const ml=matchLabel(m.score);const ic=CAT_ICONS[other.category]||'📦';const c2=CAT_COLORS[other.category]||'#6B7280';
+            return`<div style="padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;gap:11px;cursor:pointer" onclick="goPage('matches')">
+              <div style="width:36px;height:36px;border-radius:8px;background:${c2}22;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${ic}</div>
+              <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(other.name)}</div><span class="${ml.cls}" style="font-size:10px">${ml.label} · ${m.score}%</span></div>
+              <span style="color:var(--text2)">›</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`:''}
+      ${isOwner&&itemClaims.length?`
+      <div class="card" style="padding:20px">
+        <h3 style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:14px">Claims (${itemClaims.length})</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${itemClaims.map(c=>{
+            const sc=c.status==='accepted'?'rgba(34,197,94,.15)':c.status==='rejected'?'rgba(239,68,68,.1)':'rgba(75,131,255,.1)';
+            const tc=c.status==='accepted'?'#4ade80':c.status==='rejected'?'#f87171':'var(--accent)';
+            return`<div style="padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                <div style="font-weight:700;font-size:13px;color:var(--text)">${esc(c.claimantName)}</div>
+                <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${sc};color:${tc}">${c.status.toUpperCase()}</span>
+              </div>
+              <p style="font-size:12px;color:var(--text2);line-height:1.5;margin:0 0 8px">${esc(c.reason)}</p>
+              ${c.status==='pending'?`<div style="display:flex;gap:8px">
+                <button class="btn btn-success btn-sm" style="flex:1;justify-content:center" onclick="respondClaim('${c.id}','accepted')">Accept</button>
+                <button class="btn btn-danger btn-sm" style="flex:1;justify-content:center" onclick="respondClaim('${c.id}','rejected')">Reject</button>
+              </div>`:''}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// SMART MATCHES
+// ═══════════════════════════════════════════════════════════
+let expandedMatch=-1;
+function buildMatches(){
+  const matches=getAllMatches();
+  return`
+  <div class="info-box mb-4">⚠️ <strong style="color:#fbbf24">Algorithm-based suggestions only.</strong> Scores are computed from category, name, description, colour, location and date similarity. This is NOT AI image recognition. Always verify independently.</div>
+  ${!matches.length?`<div style="text-align:center;padding:60px"><div style="font-size:48px;margin-bottom:12px">🎯</div><h3 style="color:var(--text);font-weight:700">No matches found yet</h3><p style="color:var(--text2);font-size:14px;margin-top:8px">Matches appear when lost and found items share similar attributes.</p></div>`:''}
+  <div id="matches-list" style="display:flex;flex-direction:column;gap:14px">
+    ${matches.map((m,i)=>matchCardHTML(m,i)).join('')}
+  </div>`;
+}
+function matchCardHTML(m,i){
+  const ml=matchLabel(m.score);
+  const fillColor=m.score>=85?'#22c55e':m.score>=65?'#f59e0b':'#6b7280';
+  const expanded=expandedMatch===i;
+  return`<div class="card">
+    <div style="padding:18px 20px;cursor:pointer" onclick="toggleMatch(${i})">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:11px">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(75,131,255,.1);display:flex;align-items:center;justify-content:center;font-size:20px">⚡</div>
+          <div><div style="font-size:14px;font-weight:700;color:var(--text)">Match #${i+1}</div><span class="${ml.cls}">${ml.label}</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div style="width:140px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--text2)">Match Score</span><span style="font-size:13px;font-weight:800;color:var(--accent)">${m.score}%</span></div>
+            <div class="score-track"><div class="score-fill" id="sf-${i}" style="width:0;background:${fillColor}" data-width="${m.score}"></div></div>
+          </div>
+          <span style="color:var(--text2);font-size:18px">${expanded?'▲':'▼'}</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center">
+        <div style="padding:12px;border-radius:10px;border:1px solid rgba(239,68,68,.25);background:rgba(239,68,68,.05)">
+          <div style="font-size:10px;font-weight:700;color:#f87171;margin-bottom:4px">LOST</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">${esc(m.lost.name)}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px">${esc(m.lost.location)}</div>
+          <div style="font-size:11px;color:var(--text2)">${fmtDate(m.lost.date)}</div>
+        </div>
+        <div style="text-align:center;font-size:20px">⚡</div>
+        <div style="padding:12px;border-radius:10px;border:1px solid rgba(34,197,94,.25);background:rgba(34,197,94,.05)">
+          <div style="font-size:10px;font-weight:700;color:#4ade80;margin-bottom:4px">FOUND</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">${esc(m.found.name)}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px">${esc(m.found.location)}</div>
+          <div style="font-size:11px;color:var(--text2)">${fmtDate(m.found.date)}</div>
+        </div>
+      </div>
+    </div>
+    ${expanded?`<div style="border-top:1px solid var(--border);padding:18px 20px;background:var(--bg)">
+      <div class="grid-2 mb-4">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#4ade80;margin-bottom:8px">✓ MATCHING ATTRIBUTES</div>
+          ${m.attrs.length?m.attrs.map(a=>`<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:13px;color:var(--text)"><span style="width:6px;height:6px;border-radius:50%;background:#4ade80;flex-shrink:0"></span>${esc(a)}</div>`).join(''):'<span style="font-size:13px;color:var(--text2)">None identified</span>'}
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#f87171;margin-bottom:8px">✗ CONFLICTING / UNCERTAIN</div>
+          ${m.lost.location!==m.found.location?`<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:13px;color:var(--text)"><span style="width:6px;height:6px;border-radius:50%;background:#f87171;flex-shrink:0"></span>Different locations</div>`:''}
+          ${Math.abs(new Date(m.lost.date)-new Date(m.found.date))>7*86400000?`<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:13px;color:var(--text)"><span style="width:6px;height:6px;border-radius:50%;background:#f87171;flex-shrink:0"></span>Dates over a week apart</div>`:''}
+          ${m.lost.category!==m.found.category?`<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:13px;color:var(--text)"><span style="width:6px;height:6px;border-radius:50%;background:#f87171;flex-shrink:0"></span>Different categories</div>`:''}
+          ${m.lost.location===m.found.location&&Math.abs(new Date(m.lost.date)-new Date(m.found.date))<=7*86400000&&m.lost.category===m.found.category?`<span style="font-size:13px;color:var(--text2)">None identified</span>`:''}
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="goPage('detail','${m.lost.id}')">👁 View Lost Item</button>
+        <button class="btn btn-secondary btn-sm" onclick="goPage('detail','${m.found.id}')">👁 View Found Item</button>
+      </div>
+    </div>`:''}
+  </div>`;
+}
+function toggleMatch(i){
+  expandedMatch=expandedMatch===i?-1:i;
+  const list=document.getElementById('matches-list');
+  if(!list)return;
+  list.innerHTML=getAllMatches().map((m,idx)=>matchCardHTML(m,idx)).join('');
+  animateScoreBars();
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOCATION EXPLORER
+// ═══════════════════════════════════════════════════════════
+let selectedLoc=null, locFilter='all';
+const LOC_COORDS={
+  'Main Gate':          {x:200,y:460,rx:72,ry:28},
+  'Library':            {x:120,y:200,rx:80,ry:50},
+  'Science Laboratory': {x:300,y:140,rx:90,ry:50},
+  'Computer Laboratory':{x:490,y:140,rx:90,ry:50},
+  'Basketball Court':   {x:590,y:300,rx:65,ry:88},
+  'Cafeteria':          {x:120,y:340,rx:80,ry:50},
+  'Auditorium':         {x:310,y:340,rx:90,ry:52},
+  'Classrooms':         {x:490,y:280,rx:70,ry:68},
+  'Playground':         {x:590,y:430,rx:65,ry:48},
+};
+function buildLocation(){
+  const activeItems=items.filter(i=>i.status!=='returned');
+  const locsWithItems=new Set(activeItems.map(i=>i.location));
+  function getLocItems(loc){let l=activeItems.filter(i=>i.location===loc);if(locFilter!=='all')l=l.filter(i=>i.type===locFilter);return l;}
+  const mapSVG=`<svg viewBox="0 0 720 530" style="width:100%;display:block">
+    <rect x="60" y="78" width="600" height="412" rx="16" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+    <line x1="200" y1="78" x2="200" y2="490" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4" opacity=".35"/>
+    <line x1="60" y1="300" x2="660" y2="300" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4" opacity=".35"/>
+    <text x="360" y="52" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="var(--text)" opacity=".5">School / Community Map</text>
+    ${Object.entries(LOC_COORDS).map(([loc,pos])=>{
+      const locItems=getLocItems(loc);const hasItems=locItems.length>0;const isSel=selectedLoc===loc;
+      const lostC=locItems.filter(i=>i.type==='lost').length;const foundC=locItems.filter(i=>i.type==='found').length;
+      const dotColor=lostC>0?'#ef4444':'#22c55e';
+      return`<g class="map-loc" onclick="selectLoc('${loc.replace(/'/g,"\\'")}')">
+        <ellipse cx="${pos.x}" cy="${pos.y}" rx="${pos.rx}" ry="${pos.ry}" fill="${isSel?'rgba(75,131,255,.22)':'rgba(75,131,255,.05)'}" stroke="${isSel?'var(--accent)':hasItems?'rgba(75,131,255,.4)':'var(--border)'}" stroke-width="${isSel?2:1.5}"/>
+        <text x="${pos.x}" y="${pos.y+1}" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif" font-size="${loc.length>18?9:10}" font-weight="${isSel?700:600}" fill="var(--text)">${loc}</text>
+        ${hasItems?`<circle cx="${pos.x+pos.rx-7}" cy="${pos.y-pos.ry+7}" r="9" fill="${dotColor}" stroke="var(--card)" stroke-width="2"/>
+        <text x="${pos.x+pos.rx-7}" y="${pos.y-pos.ry+7+1}" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif" font-size="8" font-weight="800" fill="#fff">${locItems.length}</text>`:''}
+      </g>`;
+    }).join('')}
+  </svg>`;
+  const locList=selectedLoc?getLocItems(selectedLoc):[];
+  return`
+  <div class="card mb-4" style="padding:14px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span style="font-size:13px;font-weight:600;color:var(--text2)">Filter:</span>
+    ${['all','lost','found'].map(t=>`<button onclick="setLocFilter('${t}')" style="padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid;border-color:${locFilter===t?'var(--accent)':'var(--border)'};background:${locFilter===t?'rgba(75,131,255,.1)':'transparent'};color:${locFilter===t?'var(--accent)':'var(--text2)'}">${t==='all'?'All':t==='lost'?'Lost':'Found'}</button>`).join('')}
+    <span style="margin-left:auto;font-size:13px;color:var(--text2)">Click a location to see nearby reports</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:20px">
+    <div class="card" style="border-radius:16px;overflow:hidden;padding:0" id="map-wrap">${mapSVG}</div>
+    <div>
+      ${selectedLoc?`
+      <div class="card mb-3" style="padding:15px 18px">
+        <h3 style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:3px">${esc(selectedLoc)}</h3>
+        <p style="font-size:12px;color:var(--text2)">${locList.length} report${locList.length!==1?'s':''}</p>
+      </div>
+      ${!locList.length?`<div class="card" style="padding:20px;text-align:center"><div style="font-size:28px;margin-bottom:8px">📍</div><p style="color:var(--text2);font-size:13px">No reports here${locFilter!=='all'?' with this filter':''}.</p></div>`:
+      locList.map(it=>`<div class="card card-hover mb-2" style="padding:12px 14px;border-radius:12px" onclick="goPage('detail','${it.id}')">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:8px;background:${CAT_COLORS[it.category]||'#6B7280'}22;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${CAT_ICONS[it.category]||'📦'}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.name)}</div>
+            <span class="badge ${it.type==='lost'?'badge-lost':'badge-found'}" style="font-size:10px">${it.type.toUpperCase()}</span>
+            <span style="font-size:11px;color:var(--text2);margin-left:6px">${fmtDate(it.date)}</span>
+          </div>
+          <span style="color:var(--text2)">›</span>
+        </div>
+      </div>`).join('')}`:`
+      <div class="card mb-3" style="padding:18px;text-align:center">
+        <div style="font-size:28px;margin-bottom:8px">🗺️</div>
+        <h3 style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">Location Guide</h3>
+        <p style="font-size:12px;color:var(--text2);line-height:1.6">Click any area on the map to see reports from that location.</p>
+      </div>
+      ${Object.keys(LOC_COORDS).map(loc=>{
+        const li=getLocItems(loc);if(!li.length)return'';
+        const lc=li.filter(i=>i.type==='lost').length,fc=li.filter(i=>i.type==='found').length;
+        return`<div class="card card-hover mb-2" style="padding:11px 14px;border-radius:10px;cursor:pointer" onclick="selectLoc('${loc.replace(/'/g,"\\'")}')">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:13px;font-weight:600;color:var(--text)">${esc(loc)}</div>
+            <div style="display:flex;gap:5px">
+              ${lc>0?`<span class="badge badge-lost" style="font-size:10px">${lc} lost</span>`:''}
+              ${fc>0?`<span class="badge badge-found" style="font-size:10px">${fc} found</span>`:''}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}`}
+    </div>
+  </div>`;
+}
+function selectLoc(loc){selectedLoc=selectedLoc===loc?null:loc;renderPage();}
+function setLocFilter(f){locFilter=f;renderPage();}
+
+// ═══════════════════════════════════════════════════════════
+// MY ACTIVITY
+// ═══════════════════════════════════════════════════════════
+let actTab='all';
+function buildActivity(){
+  const myItems=items.filter(i=>i.reporterId===CURRENT_USER);
+  const myLost=myItems.filter(i=>i.type==='lost'&&i.status==='active');
+  const myFound=myItems.filter(i=>i.type==='found'&&i.status==='active');
+  const myRet=myItems.filter(i=>i.status==='returned');
+  const displayed=actTab==='all'?myItems:actTab==='lost'?myLost:actTab==='found'?myFound:myRet;
+  return`
+  <div class="grid-4 mb-5">
+    ${statCardHTML('📋','Total Reports',myItems.length,'#4B83FF','')}
+    ${statCardHTML('🔍','Lost Items',myLost.length,'#f87171','')}
+    ${statCardHTML('✅','Found Items',myFound.length,'#4ade80','')}
+    ${statCardHTML('🎉','Returned',myRet.length,'#c084fc','')}
+  </div>
+  <div style="display:flex;gap:3px;margin-bottom:20px;background:var(--card);border-radius:10px;padding:4px;border:1px solid var(--border);width:fit-content">
+    ${[['all','All',myItems.length],['lost','Lost',myLost.length],['found','Found',myFound.length],['returned','Returned',myRet.length]].map(([k,l,c])=>`
+    <button onclick="setActTab('${k}')" style="padding:7px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;border:none;font-family:inherit;background:${actTab===k?'var(--accent)':'transparent'};color:${actTab===k?'#fff':'var(--text2)'};transition:all .2s">${l}${c>0?` (${c})`:''}</button>`).join('')}
+  </div>
+  ${!displayed.length?`<div style="text-align:center;padding:60px"><div style="font-size:48px;margin-bottom:12px">📭</div><h3 style="color:var(--text);font-weight:700">No items here</h3><p style="color:var(--text2);font-size:14px;margin-top:8px">Your reports will appear here.</p></div>`:''}
+  <div style="display:flex;flex-direction:column;gap:11px">
+    ${displayed.map(item=>{
+      const icon=CAT_ICONS[item.category]||'📦';const col=CAT_COLORS[item.category]||'#6B7280';
+      return`<div class="card" style="padding:15px 18px;display:flex;align-items:center;gap:14px">
+        <div style="width:52px;height:52px;border-radius:12px;background:${col}22;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;overflow:hidden">
+          ${item.image?`<img src="${item.image}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:`${icon}`}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+            <span style="font-size:14px;font-weight:700;color:var(--text)">${esc(item.name)}</span>
+            <span class="badge ${item.status==='returned'?'badge-returned':item.type==='lost'?'badge-lost':'badge-found'}">${item.status==='returned'?'RETURNED':item.type.toUpperCase()}</span>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <span style="font-size:12px;color:var(--text2)">🏷️ ${esc(item.category)}</span>
+            <span style="font-size:12px;color:var(--text2)">📍 ${esc(item.location)}</span>
+            <span style="font-size:12px;color:var(--text2)">📅 ${fmtDate(item.date)}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;flex-shrink:0;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="goPage('detail','${item.id}')" title="View">👁</button>
+          ${item.status==='active'?`
+          <button class="btn btn-secondary btn-sm" onclick="openEdit('${item.id}')" title="Edit">✏️</button>
+          <button class="btn btn-purple btn-sm" onclick="confirmReturn('${item.id}')" title="Mark Returned">✓</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('${item.id}')" title="Delete">🗑</button>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function setActTab(t){actTab=t;renderPage();}
+
+// ═══════════════════════════════════════════════════════════
+// CLAIMS & MESSAGES
+// ═══════════════════════════════════════════════════════════
+let selectedClaimId=null;
+function buildClaims(){
+  const myClaims=claims.filter(c=>{const it=items.find(i=>i.id===c.itemId);return c.claimantId===CURRENT_USER||(it&&it.reporterId===CURRENT_USER);});
+  const activeClaim=selectedClaimId?claims.find(c=>c.id===selectedClaimId):null;
+  const activeItem=activeClaim?items.find(i=>i.id===activeClaim.itemId):null;
+  const chatMsgs=activeClaim?messages.filter(m=>m.claimId===activeClaim.id):[];
+  return`
+  <div id="claims-layout" style="display:grid;grid-template-columns:300px 1fr;gap:20px;height:calc(100vh - 160px);min-height:400px">
+    <div class="card" style="overflow:hidden;display:flex;flex-direction:column">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+        <h3 style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:2px">Claims &amp; Messages</h3>
+        <p style="font-size:11px;color:var(--text2)">🔒 Single-browser demo mode</p>
+      </div>
+      <div style="flex:1;overflow-y:auto">
+        ${!myClaims.length?`<div style="text-align:center;padding:36px 16px"><div style="font-size:36px;margin-bottom:10px">💬</div><p style="color:var(--text2);font-size:13px;line-height:1.5">No claims yet. Submit a claim from an item detail page.</p></div>`:''}
+        ${myClaims.map(c=>{
+          const it=items.find(i=>i.id===c.itemId);const isSel=selectedClaimId===c.id;
+          const sc=c.status==='accepted'?'rgba(34,197,94,.12)':c.status==='rejected'?'rgba(239,68,68,.1)':'rgba(75,131,255,.1)';
+          const tc=c.status==='accepted'?'#4ade80':c.status==='rejected'?'#f87171':'var(--accent)';
+          return`<div onclick="selectClaim('${c.id}')" style="padding:13px 15px;cursor:pointer;border-bottom:1px solid var(--border);background:${isSel?'rgba(75,131,255,.07)':'transparent'}">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+              <div style="font-size:13px;font-weight:700;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it?.name||'Unknown')}</div>
+              <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:7px;flex-shrink:0;background:${sc};color:${tc}">${c.status.toUpperCase()}</span>
+            </div>
+            <div style="font-size:11px;color:var(--text2)">By ${esc(c.claimantName)} · ${timeAgo(c.ts)}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card" style="overflow:hidden;display:flex;flex-direction:column">
+      ${!activeClaim?`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px"><div style="font-size:48px">💬</div><h3 style="color:var(--text);font-weight:700">Select a claim</h3><p style="color:var(--text2);font-size:13px;text-align:center">Choose a claim from the left panel to view details and messages.</p></div>`:`
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div>
+            <h3 style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:2px">${esc(activeItem?.name||'Item')}</h3>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:12px;color:var(--text2)">Claim by ${esc(activeClaim.claimantName)}</span>
+              <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${activeClaim.status==='accepted'?'rgba(34,197,94,.12)':activeClaim.status==='rejected'?'rgba(239,68,68,.1)':'rgba(75,131,255,.1)'};color:${activeClaim.status==='accepted'?'#4ade80':activeClaim.status==='rejected'?'#f87171':'var(--accent)'}">${activeClaim.status.toUpperCase()}</span>
+            </div>
+          </div>
+          ${activeClaim.status==='pending'&&activeItem?.reporterId===CURRENT_USER?`
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-success btn-sm" onclick="respondClaim('${activeClaim.id}','accepted')">Accept</button>
+            <button class="btn btn-danger btn-sm" onclick="respondClaim('${activeClaim.id}','rejected')">Reject</button>
+          </div>`:''}
+        </div>
+      </div>
+      <div style="padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg)">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:3px">Reason:</div>
+        <div style="font-size:13px;color:var(--text)">${esc(activeClaim.reason)}</div>
+        ${activeClaim.message?`<div style="font-size:12px;color:var(--text2);margin-top:7px;margin-bottom:2px">Message:</div><div style="font-size:13px;color:var(--text)">${esc(activeClaim.message)}</div>`:''}
+      </div>
+      ${activeClaim.status==='accepted'?`
+      <div style="flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:9px" id="chat-msgs">
+        <div class="info-box">🔒 This coordination chat is private to this browser session only. In production, messages would be securely stored and delivered to both parties.</div>
+        ${!chatMsgs.length?`<div style="text-align:center;padding:20px;color:var(--text2);font-size:13px">No messages yet. Start coordinating the pickup!</div>`:''}
+        ${chatMsgs.map(m=>`<div style="display:flex;justify-content:${m.senderId===CURRENT_USER?'flex-end':'flex-start'}">
+          <div class="msg-bubble ${m.senderId===CURRENT_USER?'msg-mine':'msg-other'}">
+            <div style="font-weight:600;font-size:11px;margin-bottom:4px;opacity:.7">${m.senderId===CURRENT_USER?'You':'Other Party'}</div>
+            ${esc(m.text)}
+            <div style="font-size:10px;margin-top:4px;opacity:.6;text-align:right">${timeAgo(m.ts)}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+      <div style="padding:11px 14px;border-top:1px solid var(--border);display:flex;gap:9px">
+        <input id="chat-inp" class="inp" placeholder="Type a message… (Enter to send)" onkeydown="if(event.key==='Enter')sendChatMsg()"/>
+        <button class="btn btn-primary" onclick="sendChatMsg()">Send ➤</button>
+      </div>`:`
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:30px">
+        ${activeClaim.status==='pending'?`<div style="font-size:28px">⏳</div><p style="color:var(--text2);font-size:13px;text-align:center">Awaiting review. Chat opens once the claim is accepted.</p>`:`<div style="font-size:28px">❌</div><p style="color:var(--text2);font-size:13px;text-align:center">This claim was rejected.</p>`}
+      </div>`}
+      `}
+    </div>
+  </div>`;
+}
+function selectClaim(id){selectedClaimId=id;renderPage();setTimeout(()=>{const el=document.getElementById('chat-msgs');if(el)el.scrollTop=el.scrollHeight;},50);}
+function sendChatMsg(){
+  const inp=document.getElementById('chat-inp');if(!inp||!selectedClaimId)return;
+  const txt=inp.value.trim();if(!txt)return;
+  messages.push({id:uid(),claimId:selectedClaimId,senderId:CURRENT_USER,text:txt,ts:new Date().toISOString()});
+  saveAll();renderPage();
+  setTimeout(()=>{const el=document.getElementById('chat-msgs');if(el)el.scrollTop=el.scrollHeight;},50);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RETURNED
+// ═══════════════════════════════════════════════════════════
+function buildReturned(){
+  const ret=items.filter(i=>i.status==='returned');
+  if(!ret.length)return`<div style="text-align:center;padding:60px"><div style="font-size:48px;margin-bottom:12px">🎉</div><h3 style="color:var(--text);font-weight:700">No returned items yet</h3><p style="color:var(--text2);font-size:14px;margin-top:8px">Successfully returned items will appear here.</p></div>`;
+  return`
+  <div class="card mb-4" style="padding:14px 20px;border:1px solid rgba(168,85,247,.2);background:rgba(168,85,247,.05);display:flex;align-items:center;gap:12px">
+    <span style="font-size:24px">🎉</span>
+    <div><div style="font-weight:700;color:#c084fc;font-size:14px">${ret.length} item${ret.length!==1?'s':''} successfully returned!</div><div style="font-size:12px;color:var(--text2)">These items have been reunited with their owners.</div></div>
+  </div>
+  <div class="grid-auto">${ret.map(i=>itemCardHTML(i,false)).join('')}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// REWARDS
+// ═══════════════════════════════════════════════════════════
+const BADGE_DEFS={
+  'First Reporter':{icon:'📝',desc:'Filed your first report',color:'#06B6D4'},
+  'First Finder':{icon:'🏅',desc:'Reported your first found item',color:'#F59E0B'},
+  'Helpful Neighbour':{icon:'🤝',desc:'Helped 3+ people find items',color:'#4B83FF'},
+  'Reunion Hero':{icon:'🦸',desc:'Successfully returned 3+ items',color:'#c084fc'},
+  'Community Guardian':{icon:'🛡️',desc:'Active community member',color:'#10B981'},
+};
+function buildRewards(){
+  const u=rewards[CURRENT_USER]||{points:0,badges:[],actions:[]};
+  const user=USERS[CURRENT_USER];
+  return`
+  <div class="card mb-5" style="padding:28px 32px;background:linear-gradient(135deg,var(--card),rgba(75,131,255,.08))">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--text2);letter-spacing:1px;margin-bottom:8px">YOUR COMMUNITY POINTS</div>
+        <div style="font-size:52px;font-weight:900;color:var(--accent);line-height:1">${u.points}</div>
+        <div style="font-size:14px;color:var(--text2);margin-top:6px">points earned</div>
+      </div>
+      <div style="text-align:right">
+        <div style="width:68px;height:68px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;margin-left:auto;font-size:26px;font-weight:700;color:#fff">${user.avatar}</div>
+        <div style="font-weight:700;color:var(--text);margin-top:8px">${user.name}</div>
+      </div>
+    </div>
+  </div>
+  <div class="mb-5">
+    <h2 class="sec-title mb-4">How to Earn Points</h2>
+    <div class="grid-3">
+      ${[['📍','Found Item Report','+10 points','Report a genuinely found item'],['🎉','Successful Return','+50 points','Item returned to its owner'],['🎯','Verified Match','+15 points','Match confirmed by both parties']].map(([ic,t,p,d])=>`
+      <div class="card" style="padding:16px 18px;display:flex;gap:12px;align-items:flex-start">
+        <span style="font-size:28px;flex-shrink:0">${ic}</span>
+        <div><div style="font-weight:700;color:var(--text);font-size:13px">${t}</div><div style="font-weight:800;color:var(--accent);font-size:15px;margin:2px 0">${p}</div><div style="font-size:12px;color:var(--text2)">${d}</div></div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="mb-5">
+    <h2 class="sec-title mb-4">Achievement Badges</h2>
+    <div class="grid-auto-sm">
+      ${Object.entries(BADGE_DEFS).map(([name,b])=>{
+        const earned=u.badges.includes(name);
+        return`<div class="rbadge${earned?' earned':''}" style="opacity:${earned?1:.45};border-color:${earned?b.color+'44':'var(--border)'};background:${earned?b.color+'0D':'transparent'}">
+          <div style="font-size:36px;margin-bottom:8px">${b.icon}</div>
+          <div style="font-weight:700;color:${earned?b.color:'var(--text2)'};font-size:13px;margin-bottom:4px">${name}</div>
+          <div style="font-size:11px;color:var(--text2)">${b.desc}</div>
+          <div style="margin-top:8px;font-size:11px;font-weight:700;color:${earned?b.color:'var(--text2)'}">${earned?'✓ Earned':'Not yet earned'}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+  <div>
+    <h2 class="sec-title mb-4">Community Leaderboard</h2>
+    <div class="card" style="overflow:hidden">
+      ${LEADERBOARD.map((e,i)=>`<div style="padding:14px 18px;display:flex;align-items:center;gap:14px;border-bottom:${i<LEADERBOARD.length-1?'1px solid var(--border)':'none'};background:${e.name===user.name?'rgba(75,131,255,.05)':'transparent'}">
+        <div style="width:28px;text-align:center;font-weight:800;font-size:16px;flex-shrink:0">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</div>
+        <div style="width:38px;height:38px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:14px;color:#fff">${e.avatar}</div>
+        <div style="flex:1"><div style="font-weight:700;color:var(--text);font-size:14px">${e.name}</div><div style="font-size:11px;color:var(--text2)">${e.badges} badge${e.badges!==1?'s':''}</div></div>
+        <div style="font-weight:800;color:var(--accent);font-size:18px">${e.points}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CLAIM MODAL
+// ═══════════════════════════════════════════════════════════
+let claimItemId=null;
+function openClaimModal(itemId){
+  claimItemId=itemId;
+  const it=items.find(i=>i.id===itemId);
+  document.getElementById('claim-item-name').textContent='For: '+(it?.name||'');
+  document.getElementById('cl-name').value='';document.getElementById('cl-reason').value='';
+  document.getElementById('cl-detail').value='';document.getElementById('cl-msg').value='';
+  ['cl-name-err','cl-reason-err','cl-detail-err'].forEach(id=>document.getElementById(id).textContent='');
+  document.getElementById('claim-overlay').style.display='flex';
+}
+function closeClaimModal(){document.getElementById('claim-overlay').style.display='none';claimItemId=null;}
+function submitClaim(){
+  const name=document.getElementById('cl-name').value.trim();
+  const reason=document.getElementById('cl-reason').value.trim();
+  const detail=document.getElementById('cl-detail').value.trim();
+  const msg=document.getElementById('cl-msg').value.trim();
+  let valid=true;
+  if(!name){document.getElementById('cl-name-err').textContent='Display name required';valid=false;}else document.getElementById('cl-name-err').textContent='';
+  if(!reason){document.getElementById('cl-reason-err').textContent='Please explain why this item belongs to you';valid=false;}else document.getElementById('cl-reason-err').textContent='';
+  if(!detail){document.getElementById('cl-detail-err').textContent='Please provide an identifying detail';valid=false;}else document.getElementById('cl-detail-err').textContent='';
+  if(!valid)return;
+  const c={id:uid(),itemId:claimItemId,claimantId:CURRENT_USER,claimantName:name,reason,detail,message:msg,status:'pending',ts:new Date().toISOString()};
+  claims.push(c);
+  const idx=items.findIndex(i=>i.id===claimItemId);
+  if(idx>=0&&!items[idx].timeline.find(t=>t.stage==='claim'))items[idx].timeline.push({stage:'claim',ts:new Date().toISOString()});
+  addActivity('claim',`Claim submitted on "${items[idx]?.name}" by ${name}`);
+  addNotif(`New claim on your item "${items.find(i=>i.id===claimItemId)?.name}" from ${name}`);
+  saveAll();
+  closeClaimModal();
+  toast('success','Claim Submitted!','Your claim has been recorded. The item reporter can now review it.');
+  renderPage();
+}
+function respondClaim(claimId,status){
+  const ci=claims.findIndex(c=>c.id===claimId);if(ci<0)return;
+  claims[ci].status=status;
+  const c=claims[ci];
+  const idx=items.findIndex(i=>i.id===c.itemId);
+  if(idx>=0){
+    if(!items[idx].timeline.find(t=>t.stage==='reviewed'))items[idx].timeline.push({stage:'reviewed',ts:new Date().toISOString()});
+    if(status==='accepted'&&!items[idx].timeline.find(t=>t.stage==='accepted'))items[idx].timeline.push({stage:'accepted',ts:new Date().toISOString()});
+  }
+  addActivity('claim',`Claim ${status} for "${items[idx]?.name||'item'}"`);
+  addNotif(`Claim on "${items[idx]?.name||'item'}" was ${status}`);
+  saveAll();
+  toast(status==='accepted'?'success':'info',status==='accepted'?'Claim Accepted':'Claim Rejected',status==='accepted'?'Chat is now open in Claims & Messages.':'The claim has been rejected.');
+  renderPage();
+}
+
+// ═══════════════════════════════════════════════════════════
+// EDIT MODAL
+// ═══════════════════════════════════════════════════════════
+let editItemId=null;
+function openEdit(id){
+  editItemId=id;const it=items.find(i=>i.id===id);if(!it)return;
+  document.getElementById('edit-body').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="grid-2">
+        <div><label class="lbl">Item Name</label><input id="ei-name" class="inp" value="${esc(it.name)}"/></div>
+        <div><label class="lbl">Colour</label><input id="ei-color" class="inp" value="${esc(it.color||'')}"/></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="lbl">Category</label><select id="ei-cat" class="inp"><option value="">Select…</option>${CATS.map(c=>`<option value="${c}"${it.category===c?' selected':''}>${c}</option>`).join('')}</select></div>
+        <div><label class="lbl">Location</label><select id="ei-loc" class="inp"><option value="">Select…</option>${LOCS.map(l=>`<option value="${l}"${it.location===l?' selected':''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <div><label class="lbl">Date</label><input id="ei-date" type="date" class="inp" value="${it.date}" style="color-scheme:dark"/></div>
+      <div><label class="lbl">Description</label><textarea id="ei-desc" class="inp" rows="4">${esc(it.description)}</textarea></div>
+    </div>`;
+  document.getElementById('edit-overlay').style.display='flex';
+}
+function closeEdit(){document.getElementById('edit-overlay').style.display='none';editItemId=null;}
+function saveEdit(){
+  const idx=items.findIndex(i=>i.id===editItemId);if(idx<0)return;
+  const name=document.getElementById('ei-name')?.value?.trim();
+  const cat=document.getElementById('ei-cat')?.value;
+  const loc=document.getElementById('ei-loc')?.value;
+  const date=document.getElementById('ei-date')?.value;
+  const desc=document.getElementById('ei-desc')?.value?.trim();
+  const color=document.getElementById('ei-color')?.value?.trim();
+  if(!name||!cat||!loc||!date||!desc){toast('error','Missing Fields','Please fill in all required fields.');return;}
+  items[idx]={...items[idx],name,category:cat,location:loc,date,description:desc,color};
+  saveAll();closeEdit();toast('success','Changes Saved',`"${name}" has been updated.`);renderPage();
+}
+
+// ═══════════════════════════════════════════════════════════
+// RETURN & DELETE
+// ═══════════════════════════════════════════════════════════
+function confirmReturn(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  showConfirm('Mark as Returned',`Are you sure you want to mark "${it.name}" as returned? It will be removed from active listings.`,()=>{
+    const idx=items.findIndex(i=>i.id===id);if(idx<0)return;
+    if(!items[idx].timeline.find(t=>t.stage==='returned'))items[idx].timeline.push({stage:'returned',ts:new Date().toISOString()});
+    items[idx].status='returned';
+    awardPoints('return_'+id,50,'Reunion Hero');
+    addActivity('return',`"${it.name}" successfully returned to its owner`);
+    addNotif(`"${it.name}" marked as returned. +50 points!`);
+    saveAll();toast('success','Item Returned! 🎉','Wonderful! This item has been reunited with its owner.');
+    goPage('returned');
+  },'Yes, Mark Returned','#c084fc');
+}
+function confirmDelete(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  showConfirm('Delete Listing',`Are you sure you want to delete "${it.name}"? This cannot be undone.`,()=>{
+    items=items.filter(i=>i.id!==id);saveAll();toast('info','Listing Deleted',`"${it.name}" has been removed.`);goPage('activity');
+  },'Delete','#ef4444');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════════════════════
+function openSearch(){document.getElementById('search-overlay').style.display='flex';setTimeout(()=>document.getElementById('search-inp')?.focus(),50);}
+function closeSearch(){document.getElementById('search-overlay').style.display='none';document.getElementById('search-inp').value='';}
+function renderSearch(){
+  const q=document.getElementById('search-inp')?.value?.trim()||'';
+  const container=document.getElementById('search-results');if(!container)return;
+  if(q.length<2){container.innerHTML=`<div style="padding:22px;text-align:center;color:var(--text2);font-size:13px">Type at least 2 characters…</div>`;return;}
+  const ql=q.toLowerCase();
+  const res=items.filter(i=>(i.name||'').toLowerCase().includes(ql)||(i.description||'').toLowerCase().includes(ql)||(i.location||'').toLowerCase().includes(ql)||(i.category||'').toLowerCase().includes(ql)).slice(0,8);
+  if(!res.length){container.innerHTML=`<div style="padding:22px;text-align:center;color:var(--text2);font-size:13px">No results for "${esc(q)}"</div>`;return;}
+  container.innerHTML=res.map((it,i)=>{
+    const col=CAT_COLORS[it.category]||'#6B7280';
+    return`<div onclick="goPage('detail','${it.id}');closeSearch()" style="padding:12px 17px;cursor:pointer;display:flex;align-items:center;gap:11px;border-bottom:${i<res.length-1?'1px solid var(--border)':'none'}" onmouseover="this.style.background='rgba(75,131,255,.05)'" onmouseout="this.style.background=''">
+      <div style="width:38px;height:38px;border-radius:9px;background:${col}22;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${CAT_ICONS[it.category]||'📦'}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:var(--text)">${esc(it.name)}</div><div style="font-size:12px;color:var(--text2)">${esc(it.category)} · ${esc(it.location)}</div></div>
+      <span class="badge ${it.type==='lost'?'badge-lost':'badge-found'}">${it.type.toUpperCase()}</span>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════
+function toggleNotif(){
+  const p=document.getElementById('notif-panel');
+  p.style.display=p.style.display==='none'?'block':'none';
+  if(p.style.display==='block')renderNotifs();
+}
+function renderNotifs(){
+  const list=document.getElementById('notif-list');if(!list)return;
+  if(!notifications.length){list.innerHTML=`<div style="padding:22px;text-align:center;color:var(--text2);font-size:13px">No notifications yet</div>`;return;}
+  list.innerHTML=notifications.slice(0,10).map((n,i)=>`
+    <div style="padding:11px 15px;border-bottom:${i<Math.min(notifications.length,10)-1?'1px solid var(--border)':'none'};background:${n.read?'transparent':'rgba(75,131,255,.04)'}">
+      <div style="font-size:13px;color:var(--text)">${esc(n.text)}</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:2px">${timeAgo(n.ts)}</div>
+    </div>`).join('');
+}
+function markAllRead(){
+  notifications.forEach(n=>n.read=true);
+  document.getElementById('notif-dot').style.display='none';
+  renderNotifs();
+}
+
+// ═══════════════════════════════════════════════════════════
+// AFTER RENDER HOOKS
+// ═══════════════════════════════════════════════════════════
+function afterRender(){
+  if(currentPage==='explore')renderExploreGrid();
+  if(currentPage==='matches'){expandedMatch=-1;animateScoreBars();}
+}
+function animateScoreBars(){
+  setTimeout(()=>{
+    document.querySelectorAll('.score-fill[data-width]').forEach(el=>{
+      el.style.width=el.getAttribute('data-width')+'%';
+    });
+  },80);
+}
+
+// ═══════════════════════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();openSearch();}
+  if(e.key==='Escape'){
+    closeSearch();closeThemePanel();
+    document.getElementById('notif-panel').style.display='none';
+  }
+});
+document.addEventListener('click',e=>{
+  const tp=document.getElementById('theme-panel');const np=document.getElementById('notif-panel');
+  if(!e.target.closest('#theme-panel')&&!e.target.closest('[onclick="toggleTheme()"]'))tp.style.display='none';
+  if(!e.target.closest('#notif-panel')&&!e.target.closest('#notif-btn')){np.style.display='none';}
+});
+
+// ═══════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════
+(function init(){
+  const u=USERS[CURRENT_USER];
+  if(u){
+    document.getElementById('side-name').textContent=u.name;
+    document.getElementById('side-avatar').textContent=u.avatar;
+    document.getElementById('top-avatar').textContent=u.avatar;
+  }
+  buildNav();
+  goPage('overview');
+})();
+</script>
+</body>
+</html>
